@@ -2,6 +2,7 @@
 
 import time
 import asyncio
+import websockets
 
 import mail
 import agent
@@ -17,65 +18,48 @@ class Session(schemes.Schemes, agent.Agent, mail.Mail):
     """
     def __init__(self, connection):
         agent.Agent.__init__(self, connection)
+        mail.Mail.__init__(self)
 
-        self.crimata_id = False
+        self.on = True
 
-        print("Launched new session")
+        print("Launched sesssion.")
 
     # Recv intents run desired endpoint.
     async def do_agent_intents(self):
-        while True:
+        while self.on:
 
-            # Recv intent from agent.
-            intent = await self.recv_agent_intent()
-            print(f"Intent: {intent.name}")
+            try:
+                intent = await asyncio.wait_for(
+                    self.recv_agent_intent(), timeout=0.2)
+            except asyncio.TimeoutError:
+                continue
+            except websockets.exceptions.ConnectionClosed:
+                await self.shutdown()
+                continue
 
             # Call corresponding endpoint.
-            await self.handle_intent(intent)
-
-            await asyncio.sleep(0.1)
+            self.handle_intent(intent)
 
     # Send mail back to agent.
     async def deliver_mail(self):
-        while True:
+        while self.on:
 
-            # Sleep until Crimata ID.
             if not self.crimata_id:
-                await asyncio.sleep(1)
+                await asyncio.sleep(0.1)
                 continue
 
-            intent = await self.mailbox_recv()
+            # Try recv.
+            try:
+                intent = await asyncio.wait_for(
+                    self.mailbox_recv(), timeout=0.2)
+            except asyncio.TimeoutError:
+                continue
+
+            # Send message to Agent.
+            print("Sending message")
             await self.send_agent_intent(intent)
 
-            await asyncio.sleep(0.1)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    # async def hello(self):
-
-    #     intent = await self.recv_agent_intent()
-
-    #     response = await self.fetch("crimata_id", service="message")
-    #     self.profile = response.get("profile")
-
-    #     target = intent.params.get("target")
-    #     await self.notify(f"Messenger APP: Received Message Intent", 
-    #         service="message", complete=True)
-
-    #     print("Shutting down in 10s")
-
-    #     await asyncio.sleep(10)
+    # Shutdown protocol.
+    async def shutdown(self):
+        print("Shutting down session.")
+        self.on = False
