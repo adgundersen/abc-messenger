@@ -10,6 +10,7 @@ class Mail:
         self.owner = owner
         self.target = target
         self.text = text
+        self.audio = audio
 
 
 class MailBox:

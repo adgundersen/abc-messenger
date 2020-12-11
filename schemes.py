@@ -22,6 +22,7 @@ class Schemes:
 		print(f"Initalized for {self.crimata_id}")
 
 	# Push message to anoter Crimata ID.
+	#! Push message to backend.
 	def message(self, intent):
 		text = intent.params.get("text")
 		target = intent.params.get("target") #crimata_id

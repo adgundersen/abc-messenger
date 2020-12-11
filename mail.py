@@ -30,7 +30,8 @@ class Mail:
 		owner = self.crimata_id
 		target = p.get("target")
 		text = p.get("text")
-		mail = typs.Mail(owner, target, text)
+		audio = p.get("audio")
+		mail = typs.Mail(owner, target, text, audio)
 		return mail
 
 	@staticmethod
@@ -38,8 +39,8 @@ class Mail:
 		name = "message"
 		params = {
 			"owner": mail.owner,
-			"text": mail.text #dev only
+			"text": mail.text, #dev only
+			"audio": mail.audio
 		}
 		intent = typs.Intent(name, params)
 		return intent
-		

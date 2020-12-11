@@ -41,6 +41,7 @@ class Session(schemes.Schemes, agent.Agent, mail.Mail):
             self.handle_intent(intent)
 
     # Send mail back to agent.
+    #! Pulling message from backend.
     async def deliver_mail(self):
         while self.on:
 
