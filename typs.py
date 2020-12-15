@@ -6,7 +6,7 @@ import asyncio
 
 class Mail:
  
-    def __init__(self, owner, target, text):
+    def __init__(self, owner, target, text, audio):
         self.owner = owner
         self.target = target
         self.text = text
