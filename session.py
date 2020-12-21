@@ -4,6 +4,7 @@ import time
 import asyncio
 import websockets
 
+import db
 import mail
 import agent
 
@@ -29,15 +30,23 @@ class Session(agent.Agent, mail.Mail):
 
             try:
                 jpackage = await asyncio.wait_for(
-                    self.recv_agent_intent(), timeout=0.2)
+                    self.recv(), timeout=0.1)
             except asyncio.TimeoutError:
                 continue
             except websockets.exceptions.ConnectionClosed:
                 await self.shutdown()
-                continue                
+                continue   
+
+            # Check if target is verified.
+            verified = db.verify(jpackage.get("target"))
+
+            # Send error code back to agent.
+            if not verified:
+                await self.send(2)
+                continue
 
             # Call corresponding endpoint.
-            self.mailbox_send(jpackage)
+            await self.mailbox_send(jpackage)
 
     # Send mail back to agent.
     #! Pulling message from backend.
@@ -51,13 +60,13 @@ class Session(agent.Agent, mail.Mail):
             # Try recv.
             try:
                 jpackage = await asyncio.wait_for(
-                    self.mailbox_recv(), timeout=0.2)
+                    self.mailbox_recv(), timeout=0.1)
             except asyncio.TimeoutError:
                 continue
 
             # Send message to Agent.
             print("Sending message")
-            await self.send_agent_intent(jpackage)
+            await self.send(jpackage)
 
     # Shutdown protocol.
     async def shutdown(self):

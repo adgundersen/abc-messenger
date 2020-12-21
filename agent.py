@@ -16,12 +16,12 @@ class Agent:
         self.service = None
         self.client_connection = connection
 
-    async def recv_agent_intent(self):
+    async def recv(self):
         package = await self.client_connection.recv()
         jpackage = self.__decode(package)
         return jpackage
 
-    async def send_agent_intent(self, jpackage):
+    async def send(self, jpackage):
         package = self.__encode(jpackage)
         await self.client_connection.send(package)
 

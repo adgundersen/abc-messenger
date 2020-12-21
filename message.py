@@ -33,7 +33,7 @@ async def messenger():
 
         # Put the mailbox back
         mailroom.que.put(mailbox)
-        await asyncio.sleep(1)
+        await asyncio.sleep(0.1)
 
 async def run():
     await messenger()
