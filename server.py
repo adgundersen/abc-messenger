@@ -8,8 +8,8 @@ import websockets
 import typs
 import session
 
-HOST = "localhost"
-PORT = 8764
+HOST = os.getenv('HOST')
+PORT = os.getenv('PORT')
 
 # Makes instance of a Messenger session for every client that connects.
 async def launch_session(crimata_id, connection):
